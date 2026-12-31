@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>С новым Годом ❤️</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --panel: rgba(15, 20, 32, 0.78);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f6fb;
+      --muted: #9aa6bc;
+      --accent: #ff4d6d;
+      --gold: #ffcd46;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 25%, #12192b 0%, var(--bg) 72%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      height: 100dvh;
+      max-height: 920px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 14px 18px;
+      gap: 10px;
+      position: relative;
+    }
+
+    .header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: min(92vw, 520px);
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .stage-wrap:active {
+      cursor: grabbing;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .greeting {
+      text-align: center;
+      font-size: clamp(22px, 5.5vw, 30px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(255, 77, 109, 0.65), 0 0 36px rgba(255, 205, 70, 0.25);
+      animation: pulseGreeting 2.6s ease-in-out infinite;
+      user-select: none;
+    }
+
+    @keyframes pulseGreeting {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #ff4d6d, #ff758f);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 77, 109, 0.18), rgba(7, 9, 15, 0.96) 70%);
+      backdrop-filter: blur(14px);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .intro.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro h1 {
+      margin: 0;
+      font-size: clamp(32px, 8vw, 48px);
+      text-shadow: 0 0 28px rgba(255, 77, 109, 0.6);
+    }
+
+    .intro p {
+      margin: 0;
+      max-width: 360px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="intro" id="intro">
+    <h1>Для тебя ❤️</h1>
+    <p>3D-ёлка из символов с сердечком на макушке. Тяни пальцем или мышью, чтобы вращать.</p>
+    <button class="primary" id="openBtn">Открыть сюрприз</button>
+  </div>
+
+  <div class="app">
+    <div class="header">
+      <div class="badge"><span class="dot"></span><span>3D ASCII Tree</span></div>
+      <div id="statusText">Сборка...</div>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="view" width="805" height="805"></canvas>
+    </div>
+
+    <div class="greeting">С новым Годом ❤️</div>
+
+    <div class="controls">
+      <button id="pauseBtn">Пауза</button>
+      <button id="replayBtn">Заново</button>
+      <button id="speedBtn">Скорость: 1×</button>
+    </div>
+  </div>
+
+  <script>
+    const W = 805, H = 805;
+    const CW = 5, CH = 7;
+    const COLS = (W / CW) | 0; // 161
+    const ROWS = (H / CH) | 0; // 115
+    const CELL_COUNT = COLS * ROWS;
+
+    const TREE_H = 2.5, TREE_R = 1.15, BASE_Y = -1.2, TIERS = 5;
+    const CAM_DIST = 9.0, FOCAL = 2250.0 * 805 / 900, TILT = 0.22;
+
+    const GOLD = [255, 205, 70];
+    const RED = [230, 45, 50];
+    const BAUBLES = [
+      RED,
+      GOLD,
+      [70, 130, 255],
+      [255, 125, 190],
+      [255, 150, 40],
+      [170, 90, 230]
+    ];
+
+    const GIFTS = [
+      [200, 1.20, [0.55, 0.42, 0.50], 25, [150, 100, 210], GOLD, 0.00],
+      [250, 1.05, [0.42, 0.55, 0.42], -15, [60, 170, 90], RED, 0.25],
+      [320, 1.30, [0.60, 0.40, 0.50], 40, RED, GOLD, 0.50],
+      [10, 1.20, [0.45, 0.35, 0.45], 10, [60, 100, 230], RED, 0.75],
+      [80, 1.25, [0.50, 0.45, 0.50], -30, [235, 120, 40], GOLD, 1.00],
+      [140, 1.10, [0.38, 0.30, 0.38], 20, RED, GOLD, 1.25]
+    ];
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const rand = mulberry32(7);
+    function randRange(min, max) { return min + (max - min) * rand(); }
+    function randNormal() {
+      let u = 0, v = 0;
+      while (u === 0) u = rand();
+      while (v === 0) v = rand();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function treeRadius(h) {
+      const frac = (h * TIERS) % 1.0;
+      return TREE_R * (1 - h) * (0.62 + 0.38 * (1 - frac));
+    }
+
+    function buildScene() {
+      const pos = [];
+      const col = [];
+      const t0 = [];
+
+      function addPoint(x, y, z, r, g, b, t) {
+        pos.push(x, y, z);
+        col.push(
+          Math.max(0, Math.min(255, r)),
+          Math.max(0, Math.min(255, g)),
+          Math.max(0, Math.min(255, b))
+        );
+        t0.push(t);
+      }
+
+      function addSphere(cx, cy, cz, radius, n, rgb, tStart, jitterT = 0) {
+        for (let i = 0; i < n; i++) {
+          let vx = randNormal(), vy = randNormal(), vz = randNormal();
+          const len = Math.hypot(vx, vy, vz) || 1;
+          vx /= len; vy /= len; vz /= len;
+          addPoint(
+            cx + vx * radius,
+            cy + vy * radius,
+            cz + vz * radius,
+            rgb[0], rgb[1], rgb[2],
+            tStart + (jitterT ? rand() * jitterT : 0)
+          );
+        }
+      }
+
+      // 1. Снежный диск
+      const nGround = 34000;
+      for (let i = 0; i < nGround; i++) {
+        const r = 1.8 * Math.sqrt(rand());
+        const a = rand() * Math.PI * 2;
+        const shade = 190 + rand() * 60;
+        addPoint(r * Math.cos(a), BASE_Y - 0.02, r * Math.sin(a), shade * 0.85, shade * 0.93, shade, r * 0.35);
+      }
+
+      // 2. Ствол
+      for (let i = 0; i < 120; i++) {
+        const a = rand() * Math.PI * 2;
+        addPoint(0.13 * Math.cos(a), BASE_Y + rand() * 0.3, 0.13 * Math.sin(a), 110, 70, 40, 0.2);
+      }
+
+      // 3. Хвоя
+      const nTree = 22000;
+      for (let i = 0; i < nTree; i++) {
+        const h = Math.pow(rand(), 0.85);
+        const a = rand() * Math.PI * 2;
+        const r = treeRadius(h) * (1 - Math.pow(rand(), 3) * 0.85);
+        const k = rand();
+        addPoint(r * Math.cos(a), BASE_Y + h * TREE_H, r * Math.sin(a), 15 + 35 * k, 105 + 125 * k, 25 + 40 * k, 0.4 + h * 2.8 + rand() * 0.25);
+      }
+
+      // 4. Спиральная гирлянда
+      const nGarland = 3500;
+      const gh = Array.from({ length: nGarland }, () => randRange(0.07, 0.90)).sort((a, b) => a - b);
+      for (let i = 0; i < nGarland; i++) {
+        const h = gh[i];
+        const ang = h * 5.5 * Math.PI * 2;
+        const r = treeRadius(h) * 1.04;
+        const mul = randRange(0.8, 1.1);
+        addPoint(r * Math.cos(ang), BASE_Y + h * TREE_H + randRange(-0.02, 0.02), r * Math.sin(ang), RED[0] * mul, RED[1] * mul, RED[2] * mul, 3.4 + (h - 0.07) * 2.2);
+      }
+
+      // 5. Шары
+      for (let i = 0; i < 20; i++) {
+        const h = randRange(0.08, 0.85);
+        const a = rand() * Math.PI * 2;
+        const r = treeRadius(h) * 0.97;
+        addSphere(r * Math.cos(a), BASE_Y + h * TREE_H - 0.03, r * Math.sin(a), 0.1, 260, BAUBLES[i % BAUBLES.length], 4.6 + i * 0.12);
+      }
+
+      // 6. Объёмное 3D-сердечко на макушке
+      const heartCenterY = BASE_Y + TREE_H + 0.16;
+      const nHeart = 850;
+      for (let i = 0; i < nHeart; i++) {
+        const t = rand() * Math.PI * 2;
+        const scaleFill = Math.pow(rand(), 0.28);
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+        const depthScale = Math.sqrt(Math.max(0, 1 - Math.pow(scaleFill * 0.85, 2)));
+        const hz = (rand() * 2 - 1) * 6.5 * depthScale;
+        const s = 0.0145 * scaleFill;
+        const glow = 0.78 + 0.28 * (1 - scaleFill * 0.5);
+        addPoint(
+          hx * s,
+          heartCenterY + hy * s,
+          hz * s,
+          255 * glow,
+          (42 + 48 * (1 - scaleFill)) * glow,
+          (78 + 55 * (1 - scaleFill)) * glow,
+          4.2 + rand() * 0.45
+        );
+      }
+
+      // 7. Подарки
+      for (const [deg, dist, size, yaw, color, rib, delay] of GIFTS) {
+        const a = (deg * Math.PI) / 180;
+        const yRot = (yaw * Math.PI) / 180;
+        const cy = Math.cos(yRot), sy = Math.sin(yRot);
+        const [sx, syBox, sz] = size;
+        const baseX = dist * Math.cos(a);
+        const baseY = BASE_Y + syBox / 2;
+        const baseZ = dist * Math.sin(a);
+
+        const areas = [syBox * sz, syBox * sz, sx * sz, sx * sz, sx * syBox, sx * syBox];
+        const areaSum = areas.reduce((acc, v) => acc + v, 0);
+        const cdf = [];
+        let acc = 0;
+        for (const ar of areas) { acc += ar / areaSum; cdf.push(acc); }
+
+        const nBox = 3200;
+        const ribW = 0.06 * (sx + sz);
+        for (let i = 0; i < nBox; i++) {
+          const rFace = rand();
+          let f = 0;
+          while (f < 5 && rFace > cdf[f]) f++;
+          const axis = f >> 1;
+          const sign = (f & 1) ? 1 : -1;
+          let px = randRange(-0.5, 0.5) * sx;
+          let py = randRange(-0.5, 0.5) * syBox;
+          let pz = randRange(-0.5, 0.5) * sz;
+          let nx = 0, ny = 0, nz = 0;
+          if (axis === 0) { px = sign * sx / 2; nx = sign; }
+          if (axis === 1) { py = sign * syBox / 2; ny = sign; }
+          if (axis === 2) { pz = sign * sz / 2; nz = sign; }
+
+          const isRib = (Math.abs(px) < ribW && nx === 0) || (Math.abs(pz) < ribW && nz === 0);
+          const baseCol = isRib ? rib : color;
+          const shadeMul = randRange(0.85, 1.1);
+          const rx = px * cy + pz * sy;
+          const rz = -px * sy + pz * cy;
+          const pt0 = 5.4 + delay + (py / syBox + 0.5) * 0.4 + (isRib ? 0.35 : 0);
+          addPoint(baseX + rx, baseY + py, baseZ + rz, baseCol[0] * shadeMul, baseCol[1] * shadeMul, baseCol[2] * shadeMul, pt0);
+        }
+
+        for (const sgn of [-1, 1]) {
+          const bx = sgn * 0.07 * cy;
+          const bz = -sgn * 0.07 * sy;
+          addSphere(baseX + bx, baseY + syBox / 2 + 0.03, baseZ + bz, 0.055, 40, rib, 6.6 + delay);
+        }
+      }
+
+      return {
+        count: pos.length / 3,
+        pos: new Float32Array(pos),
+        col: new Float32Array(col),
+        t0: new Float32Array(t0)
+      };
+    }
+
+    const GLYPH_ROWS = {
+      "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
+      "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
+      "#": [".#.#.", ".#.#.", "#####", ".#.#.", "#####", ".#.#.", ".#.#."],
+      "$": ["..#..", ".####", "#.#..", ".###.", "..#.#", "####.", "..#.."],
+      "%": ["##..#", "##..#", "...#.", "..#..", ".#...", "#..##", "#..##"],
+      "&": [".##..", "#..#.", "#.#..", ".#...", "#.#.#", "#..#.", ".##.#"],
+      "*": [".....", "#.#.#", ".###.", "#####", ".###.", "#.#.#", "....."],
+      "+": [".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."],
+      "=": [".....", ".....", "#####", ".....", "#####", ".....", "....."],
+      "@": [".###.", "#...#", "#.###", "#.#.#", "#.###", "#....", ".###."]
+    };
+    const GLYPH_KEYS = Object.keys(GLYPH_ROWS);
+    const GLYPHS = GLYPH_KEYS.map(ch => {
+      const arr = new Uint8Array(CW * CH);
+      GLYPH_ROWS[ch].forEach((row, y) => {
+        for (let x = 0; x < CW; x++) arr[y * CW + x] = row[x] === "#" ? 1 : 0;
+      });
+      return arr;
+    });
+
+    const NSNOW = 380;
+    const snow = new Float32Array(NSNOW * 3);
+    const snowFall = new Float32Array(NSNOW);
+    const snowPhase = new Float32Array(NSNOW);
+    for (let i = 0; i < NSNOW; i++) {
+      snow[i * 3] = randRange(-3, 3);
+      snow[i * 3 + 1] = randRange(BASE_Y, 2.4);
+      snow[i * 3 + 2] = randRange(-3, 3);
+      snowFall[i] = randRange(0.25, 0.7);
+      snowPhase[i] = randRange(0, Math.PI * 2);
+    }
+
+    const scene = buildScene();
+    const canvas = document.getElementById("view");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const imgData = ctx.createImageData(W, H);
+    const pixels = imgData.data;
+
+    const cellGlyph = new Int8Array(CELL_COUNT);
+    const cellCol = new Uint8Array(CELL_COUNT * 3);
+    const cellDepth = new Float32Array(CELL_COUNT);
+
+    function render(t, angle) {
+      cellGlyph.fill(-1);
+      cellCol.fill(0);
+      cellDepth.fill(-1e9);
+
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      const ct = Math.cos(TILT), st = Math.sin(TILT);
+      const { pos, col, t0, count } = scene;
+
+      for (let i = 0; i < count; i++) {
+        if (t0[i] > t) continue;
+        const i3 = i * 3;
+        const px = pos[i3], py = pos[i3 + 1], pz = pos[i3 + 2];
+        const rx = px * ca + pz * sa;
+        const rz = -px * sa + pz * ca;
+        const ty = py * ct - rz * st;
+        const tz = py * st + rz * ct;
+        const denom = CAM_DIST - tz;
+        if (denom <= 0.1) continue;
+        const k = FOCAL / denom;
+        const sx = W * 0.5 + rx * k;
+        const sy = H * 0.5 - ty * k;
+        const cx = (sx / CW) | 0;
+        const cy = (sy / CH) | 0;
+        if (cx < 0 || cx >= COLS || cy < 0 || cy >= ROWS) continue;
+        const cell = cy * COLS + cx;
+        if (tz < cellDepth[cell]) continue;
+        cellDepth[cell] = tz;
+        cellGlyph[cell] = i % 10;
+
+        let shade = 0.45 + 0.55 * (tz + 2.2) / 4.4;
+        if (shade < 0.45) shade = 0.45;
+        if (shade > 1.0) shade = 1.0;
+
+        const c3 = cell * 3;
+        cellCol[c3] = Math.min(255, (col[i3] * shade) | 0);
+        cellCol[c3 + 1] = Math.min(255, (col[i3 + 1] * shade) | 0);
+        cellCol[c3 + 2] = Math.min(255, (col[i3 + 2] * shade) | 0);
+      }
+
+      for (let cy = 0; cy < ROWS; cy++) {
+        const pyBase = cy * CH;
+        for (let cx = 0; cx < COLS; cx++) {
+          const cell = cy * COLS + cx;
+          const gid = cellGlyph[cell];
+          const c3 = cell * 3;
+          const r = cellCol[c3], g = cellCol[c3 + 1], b = cellCol[c3 + 2];
+          const pxBase = cx * CW;
+          const glyph = gid >= 0 ? GLYPHS[gid] : null;
+
+          for (let dy = 0; dy < CH; dy++) {
+            const rowOffset = (pyBase + dy) * W;
+            const gRow = dy * CW;
+            for (let dx = 0; dx < CW; dx++) {
+              const stroke = glyph ? glyph[gRow + dx] : 0;
+              const mul = stroke ? 256 : 97;
+              const idx = (rowOffset + pxBase + dx) * 4;
+              pixels[idx] = (r * mul) >> 8;
+              pixels[idx + 1] = (g * mul) >> 8;
+              pixels[idx + 2] = (b * mul) >> 8;
+              pixels[idx + 3] = 255;
+            }
+          }
+        }
+      }
+
+      for (let i = 0; i < NSNOW; i++) {
+        const i3 = i * 3;
+        const px = snow[i3], py = snow[i3 + 1], pz = snow[i3 + 2];
+        const rx = px * ca + pz * sa;
+        const rz = -px * sa + pz * ca;
+        const ty = py * ct - rz * st;
+        const tz = py * st + rz * ct;
+        const denom = CAM_DIST - tz;
+        if (denom <= 0.1) continue;
+        const k = FOCAL / denom;
+        const sx = (W * 0.5 + rx * k) | 0;
+        const sy = (H * 0.5 - ty * k) | 0;
+        let shade = 0.5 + 0.5 * (tz + 2.2) / 4.4;
+        if (shade < 0.5) shade = 0.5;
+        if (shade > 1.0) shade = 1.0;
+        const v = (255 * shade) | 0;
+
+        for (let dy = 0; dy < 2; dy++) {
+          const yy = sy + dy;
+          if (yy < 0 || yy >= H) continue;
+          for (let dx = 0; dx < 2; dx++) {
+            const xx = sx + dx;
+            if (xx < 0 || xx >= W) continue;
+            const idx = (yy * W + xx) * 4;
+            pixels[idx] = v;
+            pixels[idx + 1] = v;
+            pixels[idx + 2] = v;
+            pixels[idx + 3] = 255;
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    const speeds = [0.5, 1, 2];
+    let speedIdx = 1;
+    let paused = false;
+    let t = 0;
+    let angle = 0;
+    let lastTime = performance.now();
+
+    const statusText = document.getElementById("statusText");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const speedBtn = document.getElementById("speedBtn");
+    const intro = document.getElementById("intro");
+    const openBtn = document.getElementById("openBtn");
+
+    openBtn.addEventListener("click", () => {
+      t = 0;
+      paused = false;
+      pauseBtn.textContent = "Пауза";
+      intro.classList.add("hidden");
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? "Продолжить" : "Пауза";
+    });
+
+    replayBtn.addEventListener("click", () => {
+      t = 0;
+      paused = false;
+      pauseBtn.textContent = "Пауза";
+    });
+
+    speedBtn.addEventListener("click", () => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      speedBtn.textContent = `Скорость: ${speeds[speedIdx]}×`;
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        paused = !paused;
+        pauseBtn.textContent = paused ? "Продолжить" : "Пауза";
+      } else if (e.key === "r" || e.key === "R" || e.key === "к" || e.key === "К") {
+        t = 0;
+      }
+    });
+
+    const stageWrap = document.getElementById("stageWrap");
+    let dragging = false;
+    let lastX = 0;
+
+    stageWrap.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      stageWrap.setPointerCapture(e.pointerId);
+    });
+
+    stageWrap.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      angle += dx * 0.012;
+    });
+
+    const stopDrag = () => { dragging = false; };
+    stageWrap.addEventListener("pointerup", stopDrag);
+    stageWrap.addEventListener("pointercancel", stopDrag);
+
+    function loop(now) {
+      const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const dt = paused ? 0 : rawDt * speeds[speedIdx];
+
+      t += dt;
+      angle += dt * 0.5;
+
+      for (let i = 0; i < NSNOW; i++) {
+        const i3 = i * 3;
+        snow[i3 + 1] -= snowFall[i] * dt;
+        snow[i3] += Math.sin(t * 1.3 + snowPhase[i]) * 0.15 * dt;
+        if (snow[i3 + 1] < BASE_Y) {
+          snow[i3 + 1] = 2.4;
+          snow[i3] = randRange(-3, 3);
+        }
+      }
+
+      statusText.textContent = paused ? "Пауза" : (t < 7.2 ? "Сборка..." : "Готово");
+      render(t, angle);
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
