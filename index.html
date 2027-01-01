@@ -1,133 +1,59 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Для тебя ❤️</title>
-  <style>
-    :root {
-      --bg: #07090f;
-      --panel: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.16);
-      --text: #f6f7fb;
-      --muted: rgba(246, 247, 251, 0.72);
-      --accent: #ff4d6d;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at 50% 25%, #12192b 0%, var(--bg) 72%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 560px;
-      height: 100dvh;
-      max-height: 920px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 14px 18px;
-      gap: 10px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 12px;
-      border-radius: 14px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-    }
-
-    .stage-wrap {
-      position: relative;
-      width: min(92vw, 520px);
-      aspect-ratio: 1 / 1;
-      border-radius: 20px;
-      overflow: hidden;
-      background: #000;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
-      touch-action: none;
-      cursor: grab;
-    }
-
-    .stage-wrap:active {
-      cursor: grabbing;
-    }
-
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .greeting {
-      text-align: center;
-      font-size: clamp(22px, 5.5vw, 30px);
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #fff;
-      text-shadow: 0 0 18px rgba(255, 77, 109, 0.65), 0 0 36px rgba(255, 205, 70, 0.25);
-      animation: pulseGreeting 2.6s ease-in-out infinite;
-      user-select: none;
-    }
-
-    @keyframes pulseGreeting {
-      0%, 100% { transform: scale(1); opacity: 0.95; }
-      50% { transform: scale(1.04); opacity: 1; }
-    }
-
-    .controls {
-      width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-    }
-
-    button {
-      appearance: none;
-      -webkit-appearance: none;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      padding: 12px 18
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Для тебя❤️</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#07090f;color:#fff;font-family:-apple-system,sans-serif;overflow:hidden}
+#intro{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 35%,rgba(255,77,109,.25),#07090f 72%)}
+#intro.hide{display:none}
+#openBtn{border:0;border-radius:12px;padding:14px 28px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff4d6d,#ff758f);cursor:pointer}
+.app{height:100dvh;max-width:560px;margin:0 auto;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px}
+.top,.btns{width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.top{justify-content:space-between;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px}
+.box{width:min(92vw,500px);aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#000;touch-action:none}
+canvas{width:100%;height:100%;display:block}
+.greet{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center}
+button{border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:11px 16px;background:rgba(255,255,255,.09);color:#fff;font-weight:600;cursor:pointer}
+button.p{border:0;background:linear-gradient(135deg,#ff4d6d,#ff758f)}
+</style>
+</head>
+<body>
+<div id="intro">
+  <h1 style="margin:0;font-size:clamp(32px,8vw,46px)">Для тебя❤️</h1>
+  <p style="margin:0;max-width:340px;opacity:.75">Потяни сцену пальцем, чтобы покрутить 3D-ёлку.</p>
+  <button id="openBtn" type="button" onclick="document.getElementById('intro').classList.add('hide')">Открыть</button>
+</div>
+<div class="app">
+  <div class="top"><span>3D-открытка</span><span id="mode">Режим: Праздник</span></div>
+  <div class="box" id="box"><canvas id="c" width="500" height="500"></canvas></div>
+  <div class="greet">С Новым годом! ✨</div>
+  <div class="btns">
+    <button class="p" id="mBtn" type="button">Сменить огни</button>
+    <button id="sBtn" type="button">Снег: вкл</button>
+    <button id="rBtn" type="button">Сброс угла</button>
+  </div>
+</div>
+<script>
+const intro=document.getElementById("intro"),openBtn=document.getElementById("openBtn");
+openBtn.addEventListener("click",()=>intro.classList.add("hide"));
+const c=document.getElementById("c"),ctx=c.getContext("2d"),box=document.getElementById("box");
+const palettes=[{n:"Праздник",col:["#ff4d6d","#ffd166","#06d6a0","#4cc9f0"]},{n:"Неон",col:["#ff2a85","#00f5d4","#9b5de5","#fee440"]},{n:"Золото",col:["#ffb703","#fb8500","#ffd166","#fff1c9"]}];
+let pi=0,snow=true,yaw=.4,tyaw=.4,drag=false,lx=0;
+const pts=Array.from({length:360},(_,i)=>{const t=i/360,a=t*Math.PI*24,r=(1-t)*150;return{x:Math.cos(a)*r,y:160-t*310,z:Math.sin(a)*r,s:i%9===0?5:2.7,l:i%5===0,ci:i%5,ph:i*.4}});
+const fl=Array.from({length:80},()=>({x:(Math.random()-.5)*500,y:(Math.random()-.5)*500,z:(Math.random()-.5)*220,r:1.5+Math.random()*2.5,v:.7+Math.random()*1.3}));
+const proj=(x,y,z,a)=>{const cs=Math.cos(a),sn=Math.sin(a),rx=x*cs-z*sn,rz=x*sn+z*cs,sc=440/(440+rz+250);return{sx:250+rx*sc,sy:250+y*sc,sc,rz}};
+function loop(now){const t=(now||0)*.001;yaw+=(tyaw-yaw)*.08;if(!drag)tyaw+=.006;ctx.fillStyle="#050810";ctx.fillRect(0,0,500,500);
+if(snow){for(const f of fl){f.y+=f.v;if(f.y>260){f.y=-260;f.x=(Math.random()-.5)*500}const p=proj(f.x,f.y,f.z,yaw*.25);ctx.beginPath();ctx.arc(p.sx,p.sy,f.r*p.sc,0,7);ctx.fillStyle="rgba(255,255,255,.75)";ctx.fill()}}
+const pal=palettes[pi].col;pts.map(pt=>({pt,p:proj(pt.x,pt.y,pt.z,yaw)})).sort((a,b)=>b.p.rz-a.p.rz).forEach(({pt,p})=>{const pulse=.65+.35*Math.sin(t*3+pt.ph);ctx.beginPath();ctx.arc(p.sx,p.sy,pt.s*p.sc*(pt.l?pulse:1),0,7);ctx.fillStyle=pt.l?pal[pt.ci%pal.length]:`rgba(38,${135+45*pulse|0},95,.9)`;ctx.fill()});
+const top=proj(0,-168,0,yaw);ctx.beginPath();ctx.arc(top.sx,top.sy,10*top.sc,0,7);ctx.fillStyle="#ffd166";ctx.fill();requestAnimationFrame(loop)}
+document.getElementById("mBtn").onclick=()=>{pi=(pi+1)%palettes.length;document.getElementById("mode").textContent="Режим: "+palettes[pi].n};
+document.getElementById("sBtn").onclick=e=>{snow=!snow;e.target.textContent="Снег: "+(snow?"вкл":"выкл")};
+document.getElementById("rBtn").onclick=()=>tyaw=.4;
+box.onpointerdown=e=>{drag=true;lx=e.clientX};window.onpointermove=e=>{if(drag){tyaw+=(e.clientX-lx)*.012;lx=e.clientX}};window.onpointerup=()=>drag=false;
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
