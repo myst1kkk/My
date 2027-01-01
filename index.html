@@ -10,11 +10,11 @@ html,body{margin:0;height:100%;background:#07090f;color:#fff;font-family:-apple-
 .app{height:100dvh;max-width:560px;margin:0 auto;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
 .top,.btns{width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .top{justify-content:space-between;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px}
-.box{position:relative;width:min(94vw,520px);aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#dce8f8 0%,#eef3fa 58%,#c9daf0 100%);touch-action:none;border:1px solid rgba(255,255,255,.35)}
-canvas{width:100%;height:100%;display:block;position:relative;z-index:2}
-.bg-love{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.love-item{position:absolute;left:var(--x);top:var(--y);font-weight:800;font-size:var(--s);color:rgba(255,77,109,.55);text-shadow:0 0 14px rgba(255,255,255,.9);white-space:nowrap;animation:floatLove var(--d) ease-in-out var(--delay) infinite}
-@keyframes floatLove{0%,100%{transform:translate(-50%,-50%) scale(.92) rotate(var(--r));opacity:.35}50%{transform:translate(-50%,-58%) scale(1.12) rotate(calc(var(--r)*-1));opacity:.8}}
+.box{position:relative;width:min(94vw,520px);aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#000;touch-action:none;border:1px solid rgba(255,255,255,.15)}
+canvas{width:100%;height:100%;display:block;position:relative;z-index:1}
+.bg-love{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.love-item{position:absolute;left:var(--x);top:var(--y);font-weight:900;font-size:var(--s);color:#ff5c8a;text-shadow:0 0 10px rgba(255,77,109,.95),0 0 24px rgba(255,143,171,.85),0 2px 6px rgba(0,0,0,.85);white-space:nowrap;animation:floatLove var(--d) ease-in-out var(--delay) infinite}
+@keyframes floatLove{0%,100%{transform:translate(-50%,-50%) scale(.96) rotate(var(--r));opacity:.82}50%{transform:translate(-50%,-58%) scale(1.14) rotate(calc(var(--r)*-1));opacity:1}}
 .greet{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center}
 button{border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:11px 16px;background:rgba(255,255,255,.09);color:#fff;font-weight:600;cursor:pointer}
 button.p{border:0;background:linear-gradient(135deg,#ff4d6d,#ff758f)}
@@ -24,8 +24,8 @@ button.p{border:0;background:linear-gradient(135deg,#ff4d6d,#ff758f)}
 <div class="app">
   <div class="top"><span>3D-открытка</span><span id="mode">Режим: Праздник</span></div>
   <div class="box" id="box">
-    <div class="bg-love" id="bgLove"></div>
     <canvas id="c" width="520" height="520"></canvas>
+    <div class="bg-love" id="bgLove"></div>
   </div>
   <div class="greet">С Новым годом! ✨</div>
   <div class="btns">
@@ -62,10 +62,10 @@ const proj=(x,y,z,a)=>{const cs=Math.cos(a),sn=Math.sin(a),rx=x*cs-z*sn,rz=x*sn+
 function loop(now){
   const t=(now||0)*.001;yaw+=(tyaw-yaw)*.08;if(!drag)tyaw+=.006;
   ctx.clearRect(0,0,520,520);
-  const g=ctx.createRadialGradient(260,220,24,260,260,310);
-  g.addColorStop(0,"rgba(255,255,255,.88)");g.addColorStop(.55,"rgba(214,229,248,.78)");g.addColorStop(1,"rgba(176,199,230,.85)");
+  const g=ctx.createRadialGradient(260,240,20,260,260,290);
+  g.addColorStop(0,"rgba(255,77,109,.12)");g.addColorStop(1,"rgba(5,8,16,.72)");
   ctx.fillStyle=g;ctx.fillRect(0,0,520,520);
-  if(snow){for(const f of fl){f.y+=f.v;if(f.y>270){f.y=-270;f.x=(Math.random()-.5)*520}const p=proj(f.x,f.y,f.z,yaw*.25);ctx.beginPath();ctx.arc(p.sx,p.sy,f.r*p.sc,0,7);ctx.fillStyle="rgba(255,255,255,.92)";ctx.fill()}}
+  if(snow){for(const f of fl){f.y+=f.v;if(f.y>270){f.y=-270;f.x=(Math.random()-.5)*520}const p=proj(f.x,f.y,f.z,yaw*.25);ctx.beginPath();ctx.arc(p.sx,p.sy,f.r*p.sc,0,7);ctx.fillStyle="rgba(255,255,255,.78)";ctx.fill()}}
   const pal=palettes[pi].col;
   pts.map(pt=>({pt,p:proj(pt.x,pt.y,pt.z,yaw)})).sort((a,b)=>b.p.rz-a.p.rz).forEach(({pt,p})=>{
     const pulse=.65+.35*Math.sin(t*3.2+pt.ph);
