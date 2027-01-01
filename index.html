@@ -11,10 +11,7 @@ html,body{margin:0;height:100%;background:#07090f;color:#fff;font-family:-apple-
 .top,.btns{width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .top{justify-content:space-between;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px}
 .box{position:relative;width:min(94vw,520px);aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#000;touch-action:none;border:1px solid rgba(255,255,255,.15)}
-canvas{width:100%;height:100%;display:block;position:relative;z-index:1}
-.bg-love{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-.love-item{position:absolute;left:var(--x);top:var(--y);font-weight:900;font-size:var(--s);color:#ff5c8a;text-shadow:0 0 10px rgba(255,77,109,.95),0 0 24px rgba(255,143,171,.85),0 2px 6px rgba(0,0,0,.85);white-space:nowrap;animation:floatLove var(--d) ease-in-out var(--delay) infinite}
-@keyframes floatLove{0%,100%{transform:translate(-50%,-50%) scale(.96) rotate(var(--r));opacity:.82}50%{transform:translate(-50%,-58%) scale(1.14) rotate(calc(var(--r)*-1));opacity:1}}
+canvas{width:100%;height:100%;display:block}
 .greet{font-size:clamp(22px,6vw,30px);font-weight:700;text-align:center}
 button{border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:11px 16px;background:rgba(255,255,255,.09);color:#fff;font-weight:600;cursor:pointer}
 button.p{border:0;background:linear-gradient(135deg,#ff4d6d,#ff758f)}
@@ -22,10 +19,9 @@ button.p{border:0;background:linear-gradient(135deg,#ff4d6d,#ff758f)}
 </head>
 <body>
 <div class="app">
-  <div class="top"><span>3D-открытка</span><span id="mode">Режим: Праздник</span></div>
+  <div class="top"><span>3D-открытка · v37</span><span id="mode">Режим: Праздник</span></div>
   <div class="box" id="box">
     <canvas id="c" width="520" height="520"></canvas>
-    <div class="bg-love" id="bgLove"></div>
   </div>
   <div class="greet">С Новым годом! ✨</div>
   <div class="btns">
@@ -35,26 +31,18 @@ button.p{border:0;background:linear-gradient(135deg,#ff4d6d,#ff758f)}
   </div>
 </div>
 <script>
-const bgLove=document.getElementById("bgLove");
-const spots=[
-  ["16%","18%","18px","5.2s","0s","-12deg"],
-  ["82%","20%","16px","6.1s","-1.4s","11deg"],
-  ["14%","52%","20px","5.8s","-2.2s","8deg"],
-  ["86%","54%","19px","6.4s","-0.8s","-10deg"],
-  ["22%","84%","17px","5.5s","-3.1s","10deg"],
-  ["78%","85%","18px","6.2s","-1.9s","-9deg"],
-  ["50%","12%","15px","6.6s","-2.7s","4deg"],
-  ["50%","90%","16px","5.9s","-0.5s","-5deg"]
-];
-spots.forEach(([x,y,s,d,delay,r])=>{
-  const el=document.createElement("div");
-  el.className="love-item";
-  el.textContent="Love you❤️";
-  el.style.cssText=`--x:${x};--y:${y};--s:${s};--d:${d};--delay:${delay};--r:${r}`;
-  bgLove.appendChild(el);
-});
 const c=document.getElementById("c"),ctx=c.getContext("2d"),box=document.getElementById("box");
 const palettes=[{n:"Праздник",col:["#ff4d6d","#ffd166","#06d6a0","#4cc9f0"]},{n:"Неон",col:["#ff2a85","#00f5d4","#9b5de5","#fee440"]},{n:"Золото",col:["#ffb703","#fb8500","#ffd166","#fff1c9"]}];
+const labels=[
+  [92,98,18,-0.2,0],
+  [425,108,17,0.2,1.2],
+  [82,275,20,0.15,2.3],
+  [432,285,19,-0.18,0.7],
+  [115,442,18,0.22,1.9],
+  [405,448,18,-0.2,3.1],
+  [260,64,16,0,2.7],
+  [260,478,17,0,1.1]
+];
 let pi=0,snow=true,yaw=.4,tyaw=.4,drag=false,lx=0;
 const pts=Array.from({length:480},(_,i)=>{const t=i/480,a=t*Math.PI*28,r=(1-t)*192+(i%6===0?14:0);return{x:Math.cos(a)*r,y:202-t*392,z:Math.sin(a)*r,s:i%8===0?6.4:3.4,l:i%4===0,ci:i%4,ph:i*.38}});
 const fl=Array.from({length:95},()=>({x:(Math.random()-.5)*520,y:(Math.random()-.5)*520,z:(Math.random()-.5)*240,r:1.5+Math.random()*2.6,v:.7+Math.random()*1.3}));
@@ -65,6 +53,22 @@ function loop(now){
   const g=ctx.createRadialGradient(260,240,20,260,260,290);
   g.addColorStop(0,"rgba(255,77,109,.12)");g.addColorStop(1,"rgba(5,8,16,.72)");
   ctx.fillStyle=g;ctx.fillRect(0,0,520,520);
+
+  for(const [x,y,sz,rot,ph] of labels){
+    const pulse=.82+.18*Math.sin(t*2.6+ph);
+    ctx.save();
+    ctx.translate(x,y+Math.sin(t*1.8+ph)*6);
+    ctx.rotate(rot);
+    ctx.font=`900 ${sz}px -apple-system,sans-serif`;
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.shadowColor="#ff4d6d";
+    ctx.shadowBlur=18*pulse;
+    ctx.fillStyle=`rgba(255,115,155,${pulse})`;
+    ctx.fillText("Love you ❤️",0,0);
+    ctx.restore();
+  }
+
   if(snow){for(const f of fl){f.y+=f.v;if(f.y>270){f.y=-270;f.x=(Math.random()-.5)*520}const p=proj(f.x,f.y,f.z,yaw*.25);ctx.beginPath();ctx.arc(p.sx,p.sy,f.r*p.sc,0,7);ctx.fillStyle="rgba(255,255,255,.78)";ctx.fill()}}
   const pal=palettes[pi].col;
   pts.map(pt=>({pt,p:proj(pt.x,pt.y,pt.z,yaw)})).sort((a,b)=>b.p.rz-a.p.rz).forEach(({pt,p})=>{
