@@ -129,13 +129,13 @@
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--text);
-      padding: 12px 18px;
+      padding: 12px 16px;
       border-radius: 12px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       touch-action: manipulation;
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
     button:active {
@@ -146,6 +146,11 @@
       background: linear-gradient(135deg, #ff4d6d, #ff758f);
       border-color: transparent;
       color: #fff;
+    }
+
+    button.active-music {
+      border-color: rgba(255, 209, 102, 0.7);
+      box-shadow: 0 0 16px rgba(255, 209, 102, 0.22);
     }
   </style>
 </head>
@@ -164,6 +169,7 @@
 
     <div class="controls">
       <button class="primary" id="modeBtn" type="button">Сменить огни</button>
+      <button id="musicBtn" type="button">Музыка: выкл</button>
       <button id="snowBtn" type="button">Снег: вкл</button>
       <button id="resetBtn" type="button">Сброс угла</button>
     </div>
@@ -175,6 +181,7 @@
       const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
       const stageWrap = document.getElementById("stageWrap");
       const modeBtn = document.getElementById("modeBtn");
+      const musicBtn = document.getElementById("musicBtn");
       const snowBtn = document.getElementById("snowBtn");
       const resetBtn = document.getElementById("resetBtn");
       const modeLabel = document.getElementById("modeLabel");
@@ -192,6 +199,97 @@
       let dragging = false;
       let lastX = 0;
 
+      // --- Музыка (Web Audio API) ---
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicTimer = null;
+      let stepIndex = 0;
+
+      // Лёгкая праздничная мелодия (частоты в Гц, 0 = пауза)
+      const melody = [
+        659.25, 659.25, 659.25, 0,
+        659.25, 659.25, 659.25, 0,
+        659.25, 783.99, 523.25, 587.33,
+        659.25, 0, 0, 0,
+        698.46, 698.46, 698.46, 698.46,
+        698.46, 659.25, 659.25, 659.25,
+        659.25, 587.33, 587.33, 659.25,
+        587.33, 0, 783.99, 0
+      ];
+
+      function playTone(freq, duration) {
+        if (!audioCtx || !freq) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function startMusic() {
+        if (!AudioCtx) return;
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        stopMusicTimer();
+        musicPlaying = true;
+        if (musicBtn) {
+          musicBtn.textContent = "Музыка: вкл";
+          musicBtn.classList.add("active-music");
+        }
+
+        const tick = () => {
+          if (!musicPlaying) return;
+          const freq = melody[stepIndex % melody.length];
+          playTone(freq, 0.28);
+          stepIndex++;
+          musicTimer = setTimeout(tick, 310);
+        };
+        tick();
+      }
+
+      function stopMusicTimer() {
+        if (musicTimer) {
+          clearTimeout(musicTimer);
+          musicTimer = null;
+        }
+      }
+
+      function stopMusic() {
+        musicPlaying = false;
+        stopMusicTimer();
+        if (musicBtn) {
+          musicBtn.textContent = "Музыка: выкл";
+          musicBtn.classList.remove("active-music");
+        }
+      }
+
+      if (musicBtn) {
+        musicBtn.addEventListener("click", () => {
+          if (musicPlaying) {
+            stopMusic();
+          } else {
+            startMusic();
+          }
+        });
+      }
+
+      // --- 3D-ёлка ---
       const treePoints = Array.from({ length: 420 }, (_, i) => {
         const t = i / 420;
         const angle = t * Math.PI * 26;
