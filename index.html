@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;background:#07090f;color:#fff;font-family:-apple-
 .app{height:100dvh;max-width:560px;margin:0 auto;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
 .top,.btns{width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .top{justify-content:space-between;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-size:13px}
-.box{position:relative;width:min(94vw,520px);aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#000;touch-action:none;border:1px solid rgba(255,255,255,.15)}
+.box{position:relative;width:min(94vw,520px);aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#2a3556 0%,#141a2c 72%);touch-action:none;border:1px solid rgba(255,255,255,.15)}
 canvas{width:100%;height:100%;display:block;position:relative;z-index:2}
 .bg-love{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .love-item{position:absolute;left:var(--x);top:var(--y);font-weight:800;font-size:var(--s);color:rgba(255,117,143,.34);text-shadow:0 0 18px rgba(255,77,109,.45);white-space:nowrap;animation:floatLove var(--d) ease-in-out var(--delay) infinite}
@@ -62,8 +62,8 @@ const proj=(x,y,z,a)=>{const cs=Math.cos(a),sn=Math.sin(a),rx=x*cs-z*sn,rz=x*sn+
 function loop(now){
   const t=(now||0)*.001;yaw+=(tyaw-yaw)*.08;if(!drag)tyaw+=.006;
   ctx.clearRect(0,0,520,520);
-  const g=ctx.createRadialGradient(260,240,20,260,260,290);
-  g.addColorStop(0,"rgba(255,77,109,.12)");g.addColorStop(1,"rgba(5,8,16,.72)");
+  const g=ctx.createRadialGradient(260,235,24,260,260,300);
+  g.addColorStop(0,"rgba(255,140,170,.24)");g.addColorStop(.55,"rgba(48,66,112,.34)");g.addColorStop(1,"rgba(18,24,42,.42)");
   ctx.fillStyle=g;ctx.fillRect(0,0,520,520);
   if(snow){for(const f of fl){f.y+=f.v;if(f.y>270){f.y=-270;f.x=(Math.random()-.5)*520}const p=proj(f.x,f.y,f.z,yaw*.25);ctx.beginPath();ctx.arc(p.sx,p.sy,f.r*p.sc,0,7);ctx.fillStyle="rgba(255,255,255,.78)";ctx.fill()}}
   const pal=palettes[pi].col;
